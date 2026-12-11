@@ -1,0 +1,9 @@
+# 01 - Namespace：给整个项目一个独立、隔离的命名空间
+# 老师要求：独立命名空间，命名规则 exam-<学号>
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: resume-demo
+  labels:
+    app: resume-exam
+    owner: chengjinhang

@@ -1,0 +1,23 @@
+# 08 - Ingress：整个系统唯一的对外入口
+# 不写 host 字段 = 匹配任何域名，这样 ngrok 随机分配的公网域名也能命中
+# 流量路径：Internet -> ngrok -> Ingress(minikube 节点:80) -> nginx Service -> nginx Pod
+#           -> /api/* 转发给 web Service -> Flask Pod -> MySQL / Redis
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: resume-ingress
+  namespace: resume-demo
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "5m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx
+                port:
+                  number: 80

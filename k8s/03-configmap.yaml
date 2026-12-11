@@ -1,0 +1,15 @@
+# 03 - ConfigMap：存放非敏感的普通配置
+# 和 Secret 的区别：这里的值不需要保密，明文即可
+# 好处：改配置不用重新打镜像，改完 apply 再重启 Pod 就行
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: resume-demo
+data:
+  DB_HOST: "mysql"          # 指向 mysql 这个 Service 的名字
+  DB_PORT: "3306"
+  DB_NAME: "exam_db"
+  REDIS_HOST: "redis"       # 指向 redis 这个 Service 的名字
+  REDIS_PORT: "6379"
+  TZ: "Asia/Shanghai"

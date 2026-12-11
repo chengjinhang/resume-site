@@ -1,0 +1,11 @@
+# 专门给 Nginx 用的镜像：把前端静态文件烤进镜像
+# 这样 K8s 里的 Nginx 不需要依赖 Flask 就能直接返回 HTML/CSS/JS
+FROM nginx:alpine
+
+# 前端静态资源
+COPY frontend/ /usr/share/nginx/html/
+
+# Nginx 配置（K8s 里会被 ConfigMap 覆盖挂载，这里留一份方便本地单独跑）
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80

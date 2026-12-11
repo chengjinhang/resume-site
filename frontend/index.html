@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>程锦航 - 个人主页</title>
+<style>
+  :root {
+    --bg-color: #0b1120;
+    --primary: #38bdf8;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --card-bg: rgba(30, 41, 59, 0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -1; pointer-events: none;
+  }
+
+  .page-section {
+    min-height: 100vh;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 90px 5% 60px;
+    position: relative;
+  }
+
+  .container {
+    max-width: 1000px; /* 从1100px收窄，增加聚拢感 */
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 60px; /* 稍微缩小间距 */
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .container.reverse { flex-direction: row-reverse; }
+  .container.active { opacity: 1; transform: translateY(0); }
+
+  /* 图片区域美化 */
+  .image-box {
+    flex: 0 0 45%; /* 固定图片占宽，防止大屏下拉伸太宽 */
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 10px 30px rgba(0, 0, 0, 0.5);
+    position: relative;
+    background: #1e293b;
+  }
+  
+  .image-box::after {
+    content: ''; position: absolute; inset: 0;
+    box-shadow: inset 0 0 30px rgba(11, 17, 32, 0.8); /* 压暗边缘，融合背景 */
+    pointer-events: none;
+  }
+
+  .image-box img {
+    width: 100%; height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.8) contrast(1.1) saturate(0.8); /* 统一冷色调滤镜 */
+    transition: transform 0.5s ease;
+  }
+  .image-box:hover img { transform: scale(1.05); }
+
+  /* 文字区域美化 */
+  .text-box {
+    flex: 1;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-left: 3px solid var(--primary);
+    padding: 30px;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 10px 10px 30px rgba(0,0,0,0.2);
+  }
+  .container.reverse .text-box {
+    border-left: none;
+    border-right: 3px solid var(--primary);
+    border-radius: 12px 0 0 12px;
+    box-shadow: -10px 10px 30px rgba(0,0,0,0.2);
+  }
+
+  .section-title {
+    font-size: 32px;
+    color: var(--primary);
+    margin-bottom: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .content-text {
+    white-space: pre-wrap;
+    color: #e2e8f0;
+    font-size: 15px;
+    line-height: 2;
+    text-align: justify;
+  }
+
+  /* ---------------- 首页特定样式 ---------------- */
+  #section-home .container {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+  }
+  .hero-title {
+    font-size: 64px;
+    background: linear-gradient(to right, #38bdf8, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 4px;
+    font-weight: 800;
+  }
+  .hero-subtitle {
+    font-size: 20px;
+    color: var(--text-muted);
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+  }
+  .contact-info {
+    display: flex; justify-content: center; gap: 40px;
+    font-size: 16px; flex-wrap: wrap; margin-bottom: 40px;
+    background: rgba(0,0,0,0.3); padding: 15px 30px; border-radius: 50px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  
+  .btn-group { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .btn-login {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.1); color: var(--primary);
+    border: 1px solid var(--primary); padding: 12px 35px;
+    border-radius: 8px; text-decoration: none; font-size: 16px;
+    font-weight: 600; transition: all 0.3s ease;
+  }
+  .btn-login:hover {
+    background: var(--primary); color: #000;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+  }
+
+  /* 向下滚动提示动画 */
+  .scroll-down {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    width: 28px; height: 46px; border: 2px solid rgba(56, 189, 248, 0.6);
+    border-radius: 15px; cursor: pointer; transition: all 0.3s;
+  }
+  .scroll-down:hover { border-color: var(--primary); box-shadow: 0 0 15px rgba(56,189,248,0.4); }
+  .scroll-down::before {
+    content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 6px; height: 6px; background-color: var(--primary);
+    border-radius: 50%; animation: scrollBounce 1.5s infinite;
+  }
+  @keyframes scrollBounce {
+    0% { top: 8px; opacity: 1; } 100% { top: 26px; opacity: 0; }
+  }
+
+  /* ---------------- 右侧导航圆点 ---------------- */
+  .nav-dots {
+    position: fixed; right: 30px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 20px; z-index: 100;
+  }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.3s ease;
+  }
+  .nav-dot:hover, .nav-dot.active {
+    background: var(--primary); box-shadow: 0 0 10px var(--primary); transform: scale(1.4);
+  }
+
+  /* ---------------- 项目经历列表 ---------------- */
+  .project-item {
+    margin-bottom: 18px;
+    padding-left: 12px;
+    border-left: 2px solid rgba(56, 189, 248, 0.35);
+  }
+  .project-item:last-child { margin-bottom: 0; }
+  .project-head {
+    display: flex; justify-content: space-between;
+    align-items: baseline; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .project-title { font-weight: 600; color: #f1f5f9; font-size: 16px; }
+  .project-tech {
+    font-size: 12px; color: var(--primary);
+    background: rgba(56, 189, 248, 0.12);
+    padding: 2px 8px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .project-desc { font-size: 14px; color: #cbd5e1; white-space: pre-wrap; }
+
+  /* ---------------- 顶部导航 ---------------- */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; gap: 6px;
+    padding: 12px 24px;
+    background: rgba(11, 17, 32, 0.78);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+  }
+  .topnav .brand {
+    color: var(--text-main); font-weight: 700; font-size: 17px;
+    margin-right: auto; letter-spacing: 2px;
+  }
+  .topnav a {
+    color: var(--text-muted); text-decoration: none; font-size: 15px;
+    padding: 6px 14px; border-radius: 6px; transition: all .25s;
+  }
+  .topnav a:hover, .topnav a.on { color: var(--primary); background: rgba(56, 189, 248, 0.1); }
+
+  /* 手机端适配 */
+  @media (max-width: 900px) {
+    .container, .container.reverse { flex-direction: column; gap: 20px; }
+    .page-section { padding: 40px 5%; }
+    .image-box { flex: none; width: 100%; }
+    .text-box, .container.reverse .text-box {
+      border: none; border-top: 3px solid var(--primary);
+      border-radius: 0 0 12px 12px; box-shadow: none; padding: 20px; width: 100%;
+    }
+    .hero-title { font-size: 42px; }
+    .hero-subtitle { font-size: 16px; margin-bottom: 20px; }
+    .contact-info { flex-direction: column; gap: 10px; font-size: 14px; padding: 15px; margin-bottom: 30px; }
+    .btn-login { padding: 10px 20px; font-size: 14px; width: 100%; }
+    .btn-group { width: 100%; flex-direction: column; gap: 10px; }
+    .nav-dots { display: none; }
+    html { scroll-snap-type: none; }
+    .section-title { font-size: 24px; text-align: center; margin-bottom: 10px; }
+    .content-text { font-size: 14px; line-height: 1.8; }
+    .scroll-down { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav class="topnav">
+  <span class="brand">程锦航</span>
+  <a href="/" class="on">首页</a>
+  <a href="/projects.html">项目经历</a>
+  <a href="/login.html">后台登录</a>
+</nav>
+
+<div class="nav-dots">
+  <div class="nav-dot active" onclick="scrollToSection('section-home')"></div>
+  <div class="nav-dot" onclick="scrollToSection('section-advantage')"></div>
+  <div class="nav-dot" onclick="scrollToSection('section-skills')"></div>
+  <div class="nav-dot" onclick="scrollToSection('section-experience')"></div>
+  <div class="nav-dot" onclick="scrollToSection('section-education')"></div>
+</div>
+
+<!-- 第 1 屏：首页 -->
+<section id="section-home" class="page-section">
+  <div class="container">
+    <h1 class="hero-title" id="r-name">加载中...</h1>
+    <p class="hero-subtitle">计算机应用技术 / 数据科学与大数据技术</p>
+    <div class="contact-info">
+      <span>🎂 <span id="r-age"></span></span>
+      <span>📞 <span id="r-phone"></span></span>
+      <span>✉️ <span id="r-email"></span></span>
+    </div>
+    
+    <div class="btn-group">
+      <a href="/resume.pdf" class="btn-login" download>📄 下载 PDF 简历</a>
+      <a href="/login.html" class="btn-login">🔒 管理员登录</a>
+    </div>
+  </div>
+  
+  <div class="scroll-down" onclick="scrollToSection('section-advantage')" title="向下滚动探索"></div>
+</section>
+
+<!-- 第 2 屏：个人优势 -->
+<section id="section-advantage" class="page-section">
+  <div class="container">
+    <div class="image-box">
+      <img id="img-advantage" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=800" alt="个人优势">
+    </div>
+    <div class="text-box">
+      <h2 class="section-title">个人优势</h2>
+      <p class="content-text" id="r-advantage"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 第 3 屏：专业技能 -->
+<section id="section-skills" class="page-section">
+  <div class="container reverse">
+    <div class="image-box">
+      <img id="img-skills" src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800" alt="专业技能">
+    </div>
+    <div class="text-box">
+      <h2 class="section-title">专业技能</h2>
+      <p class="content-text" id="r-skills"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 第 4 屏：实习经历 -->
+<section id="section-experience" class="page-section">
+  <div class="container">
+    <div class="image-box">
+      <img id="img-experience" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800" alt="实习经历">
+    </div>
+    <div class="text-box">
+      <h2 class="section-title">实习经历</h2>
+      <p class="content-text" id="r-experience"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 第 5 屏：项目经历（已拆分为独立页面 /projects.html） -->
+
+<!-- 第 6 屏：教育经历 -->
+<section id="section-education" class="page-section">
+  <div class="container">
+    <div class="image-box">
+      <!-- 建议在后台把教育经历配图换成学校大门或者图书馆的网图 -->
+      <img id="img-education" src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=800" alt="教育经历">
+    </div>
+    <div class="text-box">
+      <h2 class="section-title">教育经历</h2>
+      <p class="content-text" id="r-education"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 把后台文本安全转义，防止 < > 破坏页面结构
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  fetch('/api/profile').then(res => res.json()).then(data => {
+    document.getElementById('r-name').innerText = data.name || '';
+    document.getElementById('r-age').innerText = data.age || '';
+    document.getElementById('r-phone').innerText = data.phone || '';
+    document.getElementById('r-email').innerText = data.email || '';
+    document.getElementById('r-advantage').innerText = data.advantage || '';
+    document.getElementById('r-skills').innerText = data.skills || '';
+    document.getElementById('r-experience').innerText = data.experience || '';
+    document.getElementById('r-education').innerText = data.education || '';
+
+    // 项目经历已拆到独立页面 projects.html
+
+    if(data.advantage_img) document.getElementById('img-advantage').src = data.advantage_img;
+    if(data.skills_img) document.getElementById('img-skills').src = data.skills_img;
+    if(data.experience_img) document.getElementById('img-experience').src = data.experience_img;
+    if(data.education_img) document.getElementById('img-education').src = data.education_img;
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        const sectionId = entry.target.parentElement.id;
+        updateActiveDot(sectionId);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.container').forEach(container => observer.observe(container));
+
+  function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function updateActiveDot(sectionId) {
+    document.querySelectorAll('.nav-dot').forEach(dot => {
+      dot.classList.remove('active');
+      if (dot.getAttribute('onclick').includes(sectionId)) dot.classList.add('active');
+    });
+  }
+
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height, particles = [];
+  function initCanvas() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', initCanvas); initCanvas();
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * width; this.y = Math.random() * height;
+      this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5;
+      this.radius = Math.random() * 1.5 + 0.5;
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      if (this.x < 0 || this.x > width) this.vx *= -1;
+      if (this.y < 0 || this.y > height) this.vy *= -1;
+    }
+    draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = 'rgba(56, 189, 248, 0.6)'; ctx.fill(); }
+  }
+
+  for (let i = 0; i < Math.min(Math.floor(width * height / 12000), 80); i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < 120) {
+          ctx.beginPath(); ctx.strokeStyle = `rgba(56, 189, 248, ${1 - distance / 120})`;
+          ctx.lineWidth = 0.5; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+</body>
+</html>

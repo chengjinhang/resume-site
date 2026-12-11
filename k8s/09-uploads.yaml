@@ -1,0 +1,19 @@
+# 09 - 上传目录的共享存储
+# 为什么要单独一个 PVC：
+#   web Pod 负责把用户上传的图片写到磁盘，
+#   nginx Pod 负责把图片读出来返回给浏览器。
+#   两个 Pod 的文件系统默认互相看不见，必须用同一个卷打通。
+# 为什么 RWO 也能被多个 Pod 挂载：
+#   ReadWriteOnce 限制的是"单节点"，不是"单 Pod"。minikube 是单节点集群，
+#   同一节点上的 3 个 web Pod + 1 个 nginx Pod 可以同时挂载它。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads-pvc
+  namespace: resume-demo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

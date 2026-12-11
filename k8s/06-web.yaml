@@ -1,0 +1,84 @@
+# 06 - Flask 应用：3 副本 + 探针 + 资源限制
+# image: exam-web:1.0 是我们本地构建并用 minikube image load 塞进集群的
+# imagePullPolicy: IfNotPresent -> 本地有就用，不去公网拉，避免 ImagePullBackOff
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: resume-demo
+  labels:
+    app: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: exam-web:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          volumeMounts:
+            # 上传目录挂到 PVC，nginx 也能读到同一份文件
+            - name: uploads
+              mountPath: /app/frontend/uploads
+          # 普通配置来自 ConfigMap
+          envFrom:
+            - configMapRef:
+                name: app-config
+          # 密码单独从 Secret 注入，不写进镜像
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /api/profile
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 400m
+              memory: 384Mi
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: resume-demo
+  labels:
+    app: web
+spec:
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+  type: ClusterIP

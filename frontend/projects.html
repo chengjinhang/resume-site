@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目经历 - 程锦航</title>
+<style>
+  :root {
+    --bg-color: #0b1120;
+    --primary: #38bdf8;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --card-bg: rgba(30, 41, 59, 0.45);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.8;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+
+  /* 顶部导航 */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; gap: 6px;
+    padding: 12px 24px;
+    background: rgba(11, 17, 32, 0.78);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+  }
+  .topnav .brand { color: var(--text-main); font-weight: 700; font-size: 17px; margin-right: auto; letter-spacing: 2px; }
+  .topnav a { color: var(--text-muted); text-decoration: none; font-size: 15px; padding: 6px 14px; border-radius: 6px; transition: all .25s; }
+  .topnav a:hover, .topnav a.on { color: var(--primary); background: rgba(56, 189, 248, 0.1); }
+
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 110px 24px 70px; }
+
+  .page-head { margin-bottom: 26px; }
+  .page-title {
+    font-size: 38px; font-weight: 800; letter-spacing: 2px;
+    background: linear-gradient(to right, #38bdf8, #a855f7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .page-sub { color: var(--text-muted); font-size: 15px; margin-top: 6px; }
+
+  .toolbar { display: flex; gap: 10px; margin: 22px 0 24px; flex-wrap: wrap; }
+  .toolbar input {
+    flex: 1; min-width: 220px; padding: 12px 16px;
+    background: var(--card-bg); color: var(--text-main);
+    border: 1px solid rgba(56,189,248,.25); border-radius: 8px;
+    font-size: 15px; outline: none;
+  }
+  .toolbar input:focus { border-color: var(--primary); }
+  .toolbar button {
+    padding: 12px 26px; border-radius: 8px; cursor: pointer;
+    background: rgba(56,189,248,.12); color: var(--primary);
+    border: 1px solid var(--primary); font-size: 15px; font-weight: 600;
+    transition: all .25s;
+  }
+  .toolbar button:hover { background: var(--primary); color: #000; }
+
+  .cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid rgba(56,189,248,.18);
+    border-left: 3px solid var(--primary);
+    border-radius: 10px; padding: 22px 24px;
+    cursor: pointer; transition: all .25s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,.45); border-color: var(--primary); }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .card-title { font-size: 19px; font-weight: 700; color: #f1f5f9; }
+  .card-tech {
+    font-size: 12px; color: var(--primary);
+    background: rgba(56,189,248,.12); padding: 3px 10px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .card-desc { margin-top: 8px; color: #cbd5e1; font-size: 14.5px; }
+  .card-more { margin-top: 10px; color: var(--text-muted); font-size: 13px; }
+
+  .empty { color: var(--text-muted); padding: 40px 0; text-align: center; }
+
+  .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; font-size: 14px; color: var(--text-muted); flex-wrap: wrap; gap: 12px; }
+  .pager button {
+    padding: 9px 20px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    background: rgba(56,189,248,.1); color: var(--primary);
+    border: 1px solid rgba(56,189,248,.5); margin-left: 8px;
+  }
+  .pager button:disabled { opacity: .35; cursor: not-allowed; }
+  .pager button:not(:disabled):hover { background: var(--primary); color: #000; }
+
+  /* 详情弹层 */
+  .mask {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(5, 10, 20, .78); backdrop-filter: blur(4px);
+    display: none; justify-content: center; align-items: center; padding: 24px;
+  }
+  .mask.show { display: flex; }
+  .modal {
+    max-width: 680px; width: 100%; max-height: 80vh; overflow-y: auto;
+    background: #141f33; border: 1px solid rgba(56,189,248,.3);
+    border-radius: 12px; padding: 30px;
+  }
+  .modal h3 { font-size: 24px; color: var(--primary); margin-bottom: 6px; }
+  .modal .tech { display: inline-block; font-size: 12px; color: var(--primary); background: rgba(56,189,248,.12); padding: 3px 10px; border-radius: 4px; margin-bottom: 16px; }
+  .modal .body { color: #cbd5e1; white-space: pre-wrap; font-size: 15px; }
+  .modal .close { margin-top: 24px; text-align: right; }
+  .modal .close button {
+    padding: 10px 24px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    background: rgba(56,189,248,.12); color: var(--primary); border: 1px solid var(--primary);
+  }
+
+  @media (max-width: 700px) {
+    .wrap { padding: 100px 18px 50px; }
+    .page-title { font-size: 28px; }
+    .topnav a { font-size: 14px; padding: 6px 10px; }
+    .topnav .brand { font-size: 15px; }
+    .card { padding: 18px; }
+    .modal { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav class="topnav">
+  <span class="brand">程锦航</span>
+  <a href="/">首页</a>
+  <a href="/projects.html" class="on">项目经历</a>
+  <a href="/login.html">后台登录</a>
+</nav>
+
+<div class="wrap">
+  <div class="page-head">
+    <h1 class="page-title">项目经历</h1>
+    <p class="page-sub">全部项目条目，支持关键字搜索与分页浏览，数据实时来自 MySQL。</p>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="kw" placeholder="搜索标题、技术栈或描述，例如：K8s">
+    <button onclick="load(1)">搜索</button>
+    <button onclick="resetSearch()">重置</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="pager">
+    <span id="pageinfo">加载中...</span>
+    <span>
+      <button id="prev" onclick="load(page - 1)">上一页</button>
+      <button id="next" onclick="load(page + 1)">下一页</button>
+    </span>
+  </div>
+</div>
+
+<div class="mask" id="mask" onclick="if(event.target===this) closeDetail()">
+  <div class="modal">
+    <h3 id="d-title"></h3>
+    <span class="tech" id="d-tech"></span>
+    <div class="body" id="d-desc"></div>
+    <div class="close"><button onclick="closeDetail()">关闭</button></div>
+  </div>
+</div>
+
+<script>
+  let page = 1, pages = 1, cache = [];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function load(target) {
+    if (!target || target < 1) target = 1;
+    if (target > pages) target = pages;
+    page = target;
+    const kw = encodeURIComponent(document.getElementById('kw').value.trim());
+
+    fetch('/api/projects?page=' + target + '&page_size=4&keyword=' + kw)
+      .then(res => res.json())
+      .then(data => {
+        pages = data.pages || 1;
+        cache = data.items || [];
+        const box = document.getElementById('cards');
+        box.innerHTML = cache.length
+          ? cache.map(p =>
+              '<div class="card" onclick="openDetail(' + p.id + ')">'
+              + '<div class="card-head">'
+              + '<span class="card-title">' + esc(p.title) + '</span>'
+              + '<span class="card-tech">' + esc(p.tech_stack) + '</span>'
+              + '</div>'
+              + '<div class="card-desc">' + esc((p.description || '').slice(0, 60))
+              + ((p.description || '').length > 60 ? '…' : '') + '</div>'
+              + '<div class="card-more">点击查看详情 →</div>'
+              + '</div>').join('')
+          : '<div class="empty">没有匹配的项目</div>';
+
+        document.getElementById('pageinfo').innerText =
+          '第 ' + data.page + ' / ' + pages + ' 页，共 ' + data.total + ' 条';
+
+        document.getElementById('prev').disabled = (data.page <= 1);
+        document.getElementById('next').disabled = (data.page >= pages);
+      })
+      .catch(() => { document.getElementById('pageinfo').innerText = '加载失败，请检查服务是否启动'; });
+  }
+
+  function resetSearch() {
+    document.getElementById('kw').value = '';
+    load(1);
+  }
+
+  function openDetail(id) {
+    const p = cache.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('d-title').innerText = p.title || '';
+    document.getElementById('d-tech').innerText = p.tech_stack || '';
+    document.getElementById('d-desc').innerText = p.description || '（暂无描述）';
+    document.getElementById('mask').classList.add('show');
+  }
+
+  function closeDetail() {
+    document.getElementById('mask').classList.remove('show');
+  }
+
+  document.getElementById('kw').addEventListener('keydown', e => { if (e.key === 'Enter') load(1); });
+
+  // ---------- 背景粒子（与首页一致） ----------
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height, particles = [];
+  function initCanvas() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', initCanvas); initCanvas();
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * width; this.y = Math.random() * height;
+      this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5;
+      this.radius = Math.random() * 1.5 + 0.5;
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      if (this.x < 0 || this.x > width) this.vx *= -1;
+      if (this.y < 0 || this.y > height) this.vy *= -1;
+    }
+    draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = 'rgba(56, 189, 248, 0.6)'; ctx.fill(); }
+  }
+
+  for (let i = 0; i < Math.min(Math.floor(width * height / 12000), 80); i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < 120) {
+          ctx.beginPath(); ctx.strokeStyle = 'rgba(56, 189, 248, ' + (1 - distance / 120) + ')';
+          ctx.lineWidth = 0.5; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  load(1);
+</script>
+</body>
+</html>

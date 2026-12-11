@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>编辑简历</title>
+<style>
+  body { font-family: sans-serif; background: #0f172a; color: #e2e8f0; padding: 20px; }
+  .container { max-width: 1000px; margin: 0 auto; background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+  .form-group { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #334155; }
+  label { font-weight: bold; display: block; margin-bottom: 10px; color: #38bdf8; font-size: 16px; }
+  input[type="text"], textarea { width: 100%; padding: 12px; border: 1px solid #475569; border-radius: 6px; box-sizing: border-box; font-family: inherit; background: #0f172a; color: #e2e8f0; }
+  textarea { height: 120px; resize: vertical; }
+  .img-upload-area { display: flex; align-items: center; gap: 20px; background: #0f172a; padding: 15px; border-radius: 8px; margin-top:10px; }
+  .img-preview { width: 120px; height: 90px; object-fit: cover; border-radius: 6px; border: 2px dashed #475569; }
+  .file-input-wrapper { position: relative; overflow: hidden; display: inline-block; }
+  .file-input-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; }
+  .btn-upload { background: #38bdf8; color: #000; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .btn-group { text-align: right; margin-top: 30px; }
+  button { padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+  .btn-save { background: #38bdf8; color: #000; font-weight: bold; }
+  .btn-back { background: #475569; color: #fff; margin-right: 10px; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .toolbar input[type="text"] { flex: 1; min-width: 200px; }
+  table.proj { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.proj th { color: #38bdf8; text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-weight: bold; }
+  table.proj td { padding: 8px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+  table.proj a { color: #38bdf8; text-decoration: none; }
+  table.proj a.del { color: #f87171; margin-left: 8px; }
+  .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 14px; color: #64748b; }
+  .pager button { padding: 6px 14px; font-size: 14px; background: #334155; color: #e2e8f0; margin-left: 6px; }
+  .hint { color: #64748b; font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>修改简历内容与配图</h2>
+
+  <div class="form-group"><label>姓名</label><input type="text" id="name"></div>
+  <div class="form-group"><label>年龄</label><input type="text" id="age"></div>
+  <div class="form-group"><label>电话</label><input type="text" id="phone"></div>
+  <div class="form-group"><label>邮箱</label><input type="text" id="email"></div>
+
+  <div class="form-group">
+    <label>个人优势</label>
+    <textarea id="advantage"></textarea>
+    <div class="img-upload-area">
+      <img id="preview-advantage_img" class="img-preview" src="">
+      <div class="file-input-wrapper">
+        <button class="btn-upload">上传替换此板块配图</button>
+        <input type="file" onchange="uploadImage(this, 'advantage_img')" accept="image/*">
+      </div>
+      <input type="hidden" id="advantage_img">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>专业技能</label>
+    <textarea id="skills" style="height: 150px;"></textarea>
+    <div class="img-upload-area">
+      <img id="preview-skills_img" class="img-preview" src="">
+      <div class="file-input-wrapper">
+        <button class="btn-upload">上传替换此板块配图</button>
+        <input type="file" onchange="uploadImage(this, 'skills_img')" accept="image/*">
+      </div>
+      <input type="hidden" id="skills_img">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>实习经历</label>
+    <textarea id="experience" style="height: 200px;"></textarea>
+    <div class="img-upload-area">
+      <img id="preview-experience_img" class="img-preview" src="">
+      <div class="file-input-wrapper">
+        <button class="btn-upload">上传替换此板块配图</button>
+        <input type="file" onchange="uploadImage(this, 'experience_img')" accept="image/*">
+      </div>
+      <input type="hidden" id="experience_img">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>教育经历</label>
+    <textarea id="education"></textarea>
+    <div class="img-upload-area">
+      <img id="preview-education_img" class="img-preview" src="">
+      <div class="file-input-wrapper">
+        <button class="btn-upload">上传替换此板块配图</button>
+        <input type="file" onchange="uploadImage(this, 'education_img')" accept="image/*">
+      </div>
+      <input type="hidden" id="education_img">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>项目经历管理（增删改查 / 分页 / 搜索）</label>
+    <div class="toolbar">
+      <input type="text" id="proj-keyword" placeholder="输入关键字搜索标题、技术栈或描述">
+      <button class="btn-upload" onclick="loadProjects(1)">搜索</button>
+      <button class="btn-upload" onclick="resetProjectForm()">+ 新增项目</button>
+    </div>
+    <table class="proj">
+      <thead>
+        <tr>
+          <th style="width:50px;">ID</th>
+          <th style="width:26%;">标题</th>
+          <th style="width:20%;">技术栈</th>
+          <th>描述</th>
+          <th style="width:90px;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="proj-tbody"></tbody>
+    </table>
+    <div class="pager">
+      <span id="proj-pageinfo">加载中...</span>
+      <span>
+        <button onclick="loadProjects(projPage - 1)">上一页</button>
+        <button onclick="loadProjects(projPage + 1)">下一页</button>
+      </span>
+    </div>
+    <div class="hint">每页 3 条，方便演示分页。搜索走服务端 SQL，不是前端过滤。</div>
+  </div>
+
+  <div class="form-group" id="proj-form-wrap" style="display:none;">
+    <label id="proj-form-title">新增项目</label>
+    <input type="hidden" id="proj-id">
+    <div style="margin-bottom:10px;"><input type="text" id="proj-title" placeholder="项目标题（必填）"></div>
+    <div style="margin-bottom:10px;"><input type="text" id="proj-tech" placeholder="技术栈，例如 Vue3 + Spring Boot"></div>
+    <div style="margin-bottom:10px;"><textarea id="proj-desc" placeholder="项目描述"></textarea></div>
+    <div style="text-align:right;">
+      <button class="btn-back" onclick="hideProjectForm()">取消</button>
+      <button class="btn-save" onclick="saveProject()">保存项目</button>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn-back" onclick="window.location.href='/'">返回首页</button>
+    <button class="btn-save" onclick="save()">保存并预览</button>
+  </div>
+</div>
+
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) { alert('请先登录'); window.location.href = '/login.html'; }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  const fields = ['name','age','phone','email','advantage','skills','experience','education',
+                  'advantage_img','skills_img','experience_img','education_img'];
+
+  // ---------- 资料本身 ----------
+  fetch('/api/profile').then(res => res.json()).then(data => {
+    fields.forEach(key => {
+      if (document.getElementById(key)) document.getElementById(key).value = data[key] || '';
+      if (document.getElementById('preview-' + key)) document.getElementById('preview-' + key).src = data[key] || '';
+    });
+  });
+
+  // ---------- 项目经历：分页 / 搜索 ----------
+  let projPage = 1, projPages = 1, projCache = [];
+
+  function loadProjects(page) {
+    if (!page || page < 1) page = 1;
+    if (page > projPages) page = projPages;
+    projPage = page;
+    const kw = encodeURIComponent(document.getElementById('proj-keyword').value.trim());
+    fetch('/api/projects?page=' + page + '&page_size=3&keyword=' + kw)
+      .then(res => res.json())
+      .then(data => {
+        projPages = data.pages || 1;
+        projCache = data.items || [];
+        const tbody = document.getElementById('proj-tbody');
+        tbody.innerHTML = projCache.length
+          ? projCache.map(p =>
+              '<tr>'
+              + '<td>' + p.id + '</td>'
+              + '<td>' + esc(p.title) + '</td>'
+              + '<td style="color:#38bdf8;">' + esc(p.tech_stack) + '</td>'
+              + '<td style="color:#94a3b8;">' + esc(p.description) + '</td>'
+              + '<td><a href="#" onclick="editProject(' + p.id + ');return false;">编辑</a>'
+              + '<a href="#" class="del" onclick="delProject(' + p.id + ');return false;">删除</a></td>'
+              + '</tr>').join('')
+          : '<tr><td colspan="5" style="padding:15px;color:#64748b;">没有匹配的项目</td></tr>';
+        document.getElementById('proj-pageinfo').innerText =
+          '第 ' + data.page + ' / ' + projPages + ' 页，共 ' + data.total + ' 条';
+      })
+      .catch(() => { document.getElementById('proj-pageinfo').innerText = '加载失败'; });
+  }
+
+  // ---------- 项目经历：新增 / 编辑表单 ----------
+  function resetProjectForm() {
+    document.getElementById('proj-id').value = '';
+    document.getElementById('proj-title').value = '';
+    document.getElementById('proj-tech').value = '';
+    document.getElementById('proj-desc').value = '';
+    document.getElementById('proj-form-title').innerText = '新增项目';
+    document.getElementById('proj-form-wrap').style.display = 'block';
+    document.getElementById('proj-title').focus();
+  }
+
+  function editProject(id) {
+    const p = projCache.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('proj-id').value = p.id;
+    document.getElementById('proj-title').value = p.title || '';
+    document.getElementById('proj-tech').value = p.tech_stack || '';
+    document.getElementById('proj-desc').value = p.description || '';
+    document.getElementById('proj-form-title').innerText = '编辑项目 #' + p.id;
+    document.getElementById('proj-form-wrap').style.display = 'block';
+  }
+
+  function hideProjectForm() {
+    document.getElementById('proj-form-wrap').style.display = 'none';
+  }
+
+  function saveProject() {
+    const id = document.getElementById('proj-id').value;
+    const title = document.getElementById('proj-title').value.trim();
+    if (!title) { alert('项目标题不能为空'); return; }
+
+    const payload = JSON.stringify({
+      title: title,
+      tech_stack: document.getElementById('proj-tech').value.trim(),
+      description: document.getElementById('proj-desc').value.trim()
+    });
+    const isEdit = !!id;
+    const url = isEdit ? '/api/projects/' + id : '/api/projects';
+
+    fetch(url, {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': token },
+      body: payload
+    }).then(res => res.json()).then(res => {
+      if (res.message) {
+        alert(res.message);
+        hideProjectForm();
+        loadProjects(isEdit ? projPage : 1);
+      } else { alert(res.error || '操作失败'); }
+    }).catch(() => alert('网络错误'));
+  }
+
+  function delProject(id) {
+    if (!confirm('确定删除项目 #' + id + ' 吗？')) return;
+    fetch('/api/projects/' + id, {
+      method: 'DELETE',
+      headers: { 'Authorization': token }
+    }).then(res => res.json()).then(res => {
+      if (res.message) { loadProjects(projPage); }
+      else { alert(res.error || '删除失败'); }
+    }).catch(() => alert('网络错误'));
+  }
+
+  // ---------- 配图上传 ----------
+  function uploadImage(input, fieldKey) {
+    if (input.files.length === 0) return;
+    const file = input.files[0];
+    if (file.size > 2 * 1024 * 1024) {
+      alert('图片太大了！请上传 2MB 以内的图片。');
+      input.value = '';
+      return;
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    const btn = input.parentElement.querySelector('.btn-upload');
+    const originalText = btn.innerText;
+    btn.innerText = '上传中...';
+
+    fetch('/api/upload_image', { method: 'POST', body: formData })
+      .then(res => {
+        if (res.status === 413) throw new Error('图片超过2MB');
+        return res.json();
+      })
+      .then(data => {
+        btn.innerText = originalText;
+        if (data.url) {
+          document.getElementById(fieldKey).value = data.url;
+          document.getElementById('preview-' + fieldKey).src = data.url;
+          alert('图片上传成功！点击"保存并预览"生效。');
+        } else { alert(data.error || '上传失败'); }
+      }).catch(err => {
+        btn.innerText = originalText;
+        alert(err.message === '图片超过2MB' ? '图片太大了，服务器拒绝接收！' : '网络错误');
+      });
+  }
+
+  // ---------- 保存资料 ----------
+  function save() {
+    const data = {};
+    fields.forEach(k => {
+      if (document.getElementById(k)) data[k] = document.getElementById(k).value;
+    });
+    fetch('/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': token },
+      body: JSON.stringify(data)
+    }).then(res => res.json()).then(res => {
+      if (res.message) { alert('保存成功！'); window.location.href = '/'; }
+      else { alert(res.error); }
+    });
+  }
+
+  loadProjects(1);
+</script>
+</body>
+</html>
